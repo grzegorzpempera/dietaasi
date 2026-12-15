@@ -32,6 +32,10 @@ input[type=checkbox]{appearance:none;-webkit-appearance:none;display:inline-grid
 .day-details, [data-form="receipt-confirm"] { scroll-margin-top: 1rem; }
 .allergy-check { flex-direction: row; color: var(--text); font-weight: 500; min-height: 2.5rem; }
 .allergy-check span { overflow-wrap: anywhere; }
+.shop-keep { margin: .65rem 0 1rem; }
+.shop-keep .micro-note .btn { padding-left: .5rem; }
+.shop-status { margin-top: .65rem; }
+#shopping-keep-text { width: 100%; }
 
 </style></head>
 <body><div id="app"></div><div id="toast" class="toast" role="status" aria-live="polite"></div><script>window.DIETAASI_SEED={recipes:[],meals:[],presets:[],ingredients:[],plans:[],sources:[]};</script><script>
@@ -407,6 +411,28 @@ function shopCategory(item){let value=item?.category||'food';return SHOP_CATEGOR
 function isNonFoodItem(item){return shopCategory(item)!=='food';}
 function shopCategoryLabel(item){return SHOP_CATEGORIES.find(([id])=>id===shopCategory(item))?.[1]||'Spożywcze';}
 function shoppingSummary(items){return {food:items.filter(x=>!isNonFoodItem(x)).length,nonfood:items.filter(isNonFoodItem).length};}
+function activeShoppingList(){return store.shoppingLists.find(x=>x.id===store.activeShopping)||store.shoppingLists[0];}
+function shoppingNeeded(item){return !item.purchased&&!item.have;}
+function shoppingPlainText(list,includeDone=false){
+ const clean=v=>String(v??'').replace(/\s+/gu,' ').trim();
+ return (list?.items||[]).filter(x=>includeDone||shoppingNeeded(x)).map(x=>{
+  const name=clean(x.name);if(!name)return '';
+  const quantity=x.unknown?'': [fmt(x.needed??x.quantity,2),clean(x.unit)].filter(Boolean).join(' ');
+  return name+(quantity?' – '+quantity:'');
+ }).filter(Boolean).join('\n');
+}
+async function copyShoppingKeep(all=false,textOverride=null){
+ const text=textOverride??shoppingPlainText(activeShoppingList(),all);
+ if(!text){notify(all?'Brak produktów na liście.':'Wszystkie produkty są kupione lub już je masz.');return;}
+ try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(text);notify('Skopiowano. Wklej listę w notatce Google Keep.');}
+ catch{openModal({kind:'shopping-keep',text});$('#shopping-keep-text')?.select();}
+}
+async function sendShoppingKeep(){
+ const text=shoppingPlainText(activeShoppingList());
+ if(!text){notify('Brak produktów do kupienia.');return;}
+ if(navigator.share){try{await navigator.share({text});return;}catch(e){if(e?.name==='AbortError')return;}}
+ await copyShoppingKeep(false,text);
+}
 function shareShopping(list){const format=x=>` ${x.have?'☑ Mam:':x.purchased?'☑':'☐'} ${x.name}: ${x.unknown?'ilość do ustalenia':fmt(x.needed,2)+' '+x.unit}`;
  const foods=list.items.filter(x=>!isNonFoodItem(x)),other=list.items.filter(isNonFoodItem);
  return ['DietaAsi · '+list.title,foods.length?'\nSPOŻYWCZE\n'+foods.map(format).join('\n'):'',other.length?'\nNIESPOŻYWCZE\n'+other.map(x=>format(x)+' ('+shopCategoryLabel(x)+')').join('\n'):''].join('');}
@@ -416,7 +442,7 @@ function shareRecipe(m){const comp=m.components||[];let steps=comp.flatMap(c=>re
 
 
 /* Views and interactions for DietaAsi. DOM is regenerated after state-changing actions. */
-let UI={view:'today',modal:null,search:'',recipeSlot:'all',recipeFit:'all',week:weekStart(currentDay()),shopDate:currentDay(),shopFrom:currentDay(),shopTo:addDays(currentDay(),2),shopDates:[],shopSubtract:true,shopFilter:'all',pantrySearch:'',progressTab:'weight',receiptText:'',snackSlot:'snack',dayFromShopping:null};
+let UI={shopOutstanding:false,view:'today',modal:null,search:'',recipeSlot:'all',recipeFit:'all',week:weekStart(currentDay()),shopDate:currentDay(),shopFrom:currentDay(),shopTo:addDays(currentDay(),2),shopDates:[],shopSubtract:true,shopFilter:'all',pantrySearch:'',progressTab:'weight',receiptText:'',snackSlot:'snack',dayFromShopping:null};
 const $=(s)=>document.querySelector(s);
 function B(label,act,opts={}){return `<button type="button" class="btn ${opts.style||''} ${opts.small?'small':''}" data-act="${h(act)}" ${opts.attrs||''}>${label}</button>`;}
 function badge(str,cl=''){return `<span class="badge ${cl}">${h(str)}</span>`;}
@@ -481,12 +507,14 @@ let safe=list.filter(x=>eligibleMeal(x)),risk=list.filter(x=>!eligibleMeal(x));c
 <div class="filterbar">${[['all','Wszystkie'],['dash','Szybkie DASH'],['full','Mam składniki'],['one','Brakuje ≤ 1'],['two','Brakuje ≤ 2'],['expiry','Zużyj wkrótce']].map(([k,n])=>`<button class="tab-pill ${UI.recipeFit===k?'active':''}" data-act="recipe-filter" data-value="${k}">${n}</button>`).join('')}</div><div class="row between"><span class="micro-note">${list.length} wyników · ${safe.length} zgodnych z ustawionymi filtrami</span>${store.allergens.length?badge('Alergeny aktywne','amber'):''}</div></div>
 <div class="list mt">${list.slice(0,UI.recipeLimit||40).map(m=>{const match=eligibleMeal(m),missing=missingForMeal(m);return `<div class="list-row clickable" data-act="recipe-view" data-id="${h(m.id)}"><div class="grow"><div class="item-title">${h(m.name)}</div><div class="item-sub">${fmt(m.macros.kcal)} kcal ${m.timeMinutes?'· '+m.timeMinutes+' min ':''}· Brakuje: ${missing.length} · ${h((m.slotTags||[]).map(s=>SLOT[s]?.[0]||s).join(', '))}</div><div class="tag-row">${!match?(allergenBlocked(m)?badge('Wykluczone z planu','red'):badge('Poza preferencjami','amber')):''}${m.estimate?badge('Szacunek','amber'):''}${store.favorites.includes(m.id)?badge('♥ Ulubione','teal'):''}</div></div><div class="row"><span class="micro soft">${num(store.ratings[m.id])?num(store.ratings[m.id])+' ★':''}</span><span class="accent">›</span></div></div>`}).join('')||'<div class="empty">Brak przepisów spełniających filtr. Sprawdź ustawienia alergenów lub zapasy.</div>'}</div>${list.length>(UI.recipeLimit||40)?`<div class="row mt">${B('Pokaż kolejne przepisy','more-recipes',{style:'secondary'})}</div>`:''}`;}
 function selectShoppingDate(date){if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;UI.shopDate=date;let list=store.shoppingLists.find(x=>(x.dates||[]).includes(date));if(!list){list={id:id(),title:'Moje zakupy '+dayLong(date),dates:[date],deduct:false,items:[],created:new Date().toISOString()};store.shoppingLists.unshift(list);}store.activeShopping=list.id;persist();render();}
-function shoppingView(){const lists=store.shoppingLists,active=lists.find(x=>x.id===store.activeShopping)||lists[0],dates=validDates(UI.shopFrom,UI.shopTo),rows=active?active.items.map((item,index)=>({item,index})):[],food=rows.filter(x=>!isNonFoodItem(x.item)),nonfood=rows.filter(x=>isNonFoodItem(x.item));
+function shoppingView(){const lists=store.shoppingLists,active=lists.find(x=>x.id===store.activeShopping)||lists[0],dates=validDates(UI.shopFrom,UI.shopTo),allRows=active?active.items.map((item,index)=>({item,index})):[],pending=allRows.filter(x=>shoppingNeeded(x.item)).length,rows=UI.shopOutstanding?allRows.filter(x=>shoppingNeeded(x.item)):allRows,food=rows.filter(x=>!isNonFoodItem(x.item)),nonfood=rows.filter(x=>isNonFoodItem(x.item));
 UI.shopDate=(active?.dates||[]).includes(UI.shopDate)?UI.shopDate:active?.dates?.[0]||UI.shopDate||currentDay();
 return `<header class="page-header"><button class="icon-button" data-act="nav" data-view="today" aria-label="Wróć na Start">${icon('back')}</button><h1 class="grow">Lista zakupów</h1><button class="icon-button" data-act="share-shopping" aria-label="Udostępnij listę">${icon('share')}</button><button class="icon-button" data-act="nav" data-view="more" aria-label="Ustawienia">${icon('more')}</button></header><div class="shop-date-bar"><button class="icon-button" data-act="shop-prev" aria-label="Poprzedni dzień">‹</button><label class="shop-date-picker">${icon('calendar')}<span>${h(fullDate(UI.shopDate))}</span><input type="date" data-change="shop-date" value="${h(UI.shopDate)}" aria-label="Data zakupów"></label><button class="icon-button" data-act="shop-next" aria-label="Następny dzień">›</button></div>
-<details class="shopping-options" open><summary>Utwórz zakupy z planu · wybierz daty</summary><div class="field-row mt"><label>Od dnia<input type="date" data-change="shop-from" value="${h(UI.shopFrom)}"/></label><label>Do dnia<input type="date" data-change="shop-to" value="${h(UI.shopTo)}"/></label></div><label class="check-row"><input id="shop-deduct" type="checkbox" data-change="shop-deduct" ${UI.shopSubtract?'checked':''}/><span>Odejmij zapasy w spiżarni</span></label><details ${UI.shopPick?'open':''}><summary>Wybierz konkretne dni</summary><div class="row wrap mt">${dates.slice(0,93).map(d=>`<label class="date-choice"><input type="checkbox" data-change="shop-day" value="${d}" ${UI.shopDates.includes(d)?'checked':''}/>${h(weekday(d))} ${parseISO(d).getDate()}</label>`).join('')}</div></details><div class="mt">${B('Utwórz listę zakupów','shop-create')}</div></details>
+${active?.items.length?`<div class="card flat shop-keep"><div class="row wrap">${B('Kopiuj do Google Keep','copy-shopping-keep',{small:true})}${B('Udostępnij tekst','send-shopping-keep',{style:'secondary',small:true})}</div><p class="micro-note mt">Po jednym produkcie w wierszu, tylko pozycje do kupienia. ${B('Kopiuj wszystkie','copy-shopping-all',{style:'ghost',small:true})}</p></div>`:''}
+<details class="shopping-options" ${!active?.items.length||UI.shopOptions?'open':''}><summary>Utwórz zakupy z planu · wybierz daty</summary><div class="field-row mt"><label>Od dnia<input type="date" data-change="shop-from" value="${h(UI.shopFrom)}"/></label><label>Do dnia<input type="date" data-change="shop-to" value="${h(UI.shopTo)}"/></label></div><label class="check-row"><input id="shop-deduct" type="checkbox" data-change="shop-deduct" ${UI.shopSubtract?'checked':''}/><span>Odejmij zapasy w spiżarni</span></label><details ${UI.shopPick?'open':''}><summary>Wybierz konkretne dni</summary><div class="row wrap mt">${dates.slice(0,93).map(d=>`<label class="date-choice"><input type="checkbox" data-change="shop-day" value="${d}" ${UI.shopDates.includes(d)?'checked':''}/>${h(weekday(d))} ${parseISO(d).getDate()}</label>`).join('')}</div></details><div class="mt">${B('Utwórz listę zakupów','shop-create')}</div></details>
+<div class="shop-status row wrap" role="group" aria-label="Stan zakupów">${[['need','Do kupienia ('+pending+')'],['all','Wszystkie ('+allRows.length+')']].map(([key,label])=>`<button type="button" class="tab-pill ${UI.shopOutstanding===(key==='need')?'active':''}" aria-pressed="${UI.shopOutstanding===(key==='need')}" data-act="shop-status" data-value="${key}">${label}</button>`).join('')}</div>
 <div class="shop-filter" role="group" aria-label="Filtr produktów">${[['all','Wszystkie',''],['food','Spożywcze','apple'],['nonfood','Niespożywcze','bag']].map(([key,label,ico])=>`<button class="tab-pill ${UI.shopFilter===key?'active':''}" data-act="shop-filter" data-value="${key}" aria-pressed="${UI.shopFilter===key}">${ico?icon(ico):''}${label}</button>`).join('')}</div><p class="shopping-count">${icon('shopping')}<span>${rows.length} pozycji <span class="soft">(Spożywcze: ${food.length} · Niespożywcze: ${nonfood.length})</span></span></p>
-<div class="shop-groups">${UI.shopFilter==='nonfood'?'':shoppingGroup(food,'Spożywcze')}${UI.shopFilter==='food'?'':shoppingGroup(nonfood,'Niespożywcze')}${(!rows.length||UI.shopFilter==='food'&&!food.length||UI.shopFilter==='nonfood'&&!nonfood.length)?'<div class="empty">Twoja lista czeka na pierwszy produkt.<br>Dodaj własny lub utwórz zakupy z planu diety.</div>':''}</div>
+<div class="shop-groups">${UI.shopFilter==='nonfood'?'':shoppingGroup(food,'Spożywcze')}${UI.shopFilter==='food'?'':shoppingGroup(nonfood,'Niespożywcze')}${(!rows.length||UI.shopFilter==='food'&&!food.length||UI.shopFilter==='nonfood'&&!nonfood.length)?UI.shopOutstanding&&allRows.length&&!pending?'<div class="empty">Wszystko odhaczone lub już masz te produkty.</div>':'<div class="empty">Twoja lista czeka na pierwszy produkt.<br>Dodaj własny lub utwórz zakupy z planu diety.</div>':''}</div>
 <div class="shopping-add">${B(icon('plus')+' Dodaj produkt','shop-item-add')}</div>
 <details><summary>Zapisane listy</summary><div class="filterbar">${lists.map(l=>`<button class="tab-pill ${l.id===active?.id?'active':''}" data-act="shop-open" data-id="${h(l.id)}">${h(l.title)}</button>`).join('')}</div>${active?`<p class="micro-note">${active.dates.length} dni · ${active.deduct?'po odjęciu zapasów':'pełne ilości'}</p><div class="row wrap mt">${B('Udostępnij JSON','share-shopping-json',{style:'ghost',small:true})}</div>`:''}</details>
 <details class="mt2"><summary>Paragon i kod kreskowy</summary><p class="micro-note mt">Sprawdź rozpoznane nazwy i ilości przed dodaniem do spiżarni.</p><div class="row wrap mt">${B('Skanuj paragon','receipt-scan',{style:'secondary'})}${B('Skanuj kod','barcode-scan',{style:'ghost'})}</div></details>`;}
@@ -569,6 +597,8 @@ ${o.log?`<form data-form="quick-log" class="mt">${formField('Wpisz własny posi�
  title='Paragon do spiżarni';body=`<p class="micro-note mb">Zrób zdjęcie paragonu. W aplikacji Android tekst może zostać rozpoznany lokalnie przez ML Kit. Jeśli rozpoznanie nie jest dostępne, wpisz lub wklej pozycje ręcznie. Każdą ilość zatwierdzisz przed dodaniem do bazy.</p><div class="row wrap">${B('📷 Wybierz zdjęcie paragonu','receipt-photo',{style:'secondary',small:true})}${window.Native?.scanImage?B('Skanuj natywnie','receipt-native',{style:'ghost',small:true}):''}${B('Importuj plik JSON','receipt-json-select',{small:true})}</div><input id="receipt-json-file" type="file" accept=".json,application/json,text/plain" data-file="receipt-json" hidden/><input id="receipt-file" type="file" accept="image/*" capture="environment" data-file="receipt" hidden/><img id="receipt-preview" class="preview-img" style="display:none" alt="Zdjęcie paragonu"/><label class="mt">Rozpoznane lub przepisane pozycje (każda w osobnej linii)<textarea id="receipt-text" rows="8" placeholder="Makaron spaghetti 1 kg&#10;Jogurt naturalny 400 g&#10;Jabłka 6 szt.">${h(UI.receiptText)}</textarea></label><div class="row wrap mt">${B('Analizuj pozycje','receipt-parse',{style:'secondary',small:true})}${B('Wpisz jeden produkt','pantry-add',{style:'ghost',small:true})}</div>${UI.receiptCandidates?.length?`<form data-form="receipt-confirm" class="mt"><h3>Sprawdź i zatwierdź produkty</h3>${UI.receiptKey?`<p class="micro-note">Aplikacja odczytuje pozycje, nie weryfikuje podpisu. Sprawdź gramatury i nazwy przed zapisem.${UI.receiptSkipped?' Pominięte nieczytelne pozycje: '+UI.receiptSkipped+'.':''}</p>`:''}${UI.receiptCandidates.map((c,i)=>`<div class="receipt-line mt"><label class="check-row"><input type="checkbox" name="r_add_${i}" ${c.include!==false?'checked':''}/><span>Dodaj ${h(c.original||c.name)}${c.review?' · sprawdź jednostkę':''}</span></label><div class="grid mt" style="grid-template-columns:1.6fr 1fr 1fr;gap:5px"><input name="r_name_${i}" value="${h(c.name)}" aria-label="Nazwa produktu ${i+1}"/><input name="r_qty_${i}" type="number" value="${h(c.quantity||1)}" step="0.01" min="0" aria-label="Ilość"/><select name="r_unit_${i}">${['g','kg','ml','l','szt.'].map(u=>`<option ${u===c.unit?'selected':''}>${u}</option>`).join('')}</select></div></div>`).join('')}<div class="mt"><button class="btn" type="submit">Dodaj zaznaczone do spiżarni</button></div></form>`:''}`;
 }else if(k==='barcode'){
  title='Kod kreskowy produktu';body=`<p class="micro-note mb">Skanowanie lokalne wymaga natywnej wersji Android z modułem ML Kit. Możesz także wpisać kod ręcznie, następnie podać nazwę i ilość produktu.</p>${window.Native?.scanImage?B('📷 Odczytaj kod z obrazu','barcode-native',{style:'secondary',small:true}):''}<form data-form="barcode" class="mt">${formField('EAN / kod kreskowy','barcode','text',UI.barcodeText||'','inputmode="numeric"')}${formField('Nazwa produktu','name','text','','required placeholder="np. makaron spaghetti"')}<div class="field-row">${formField('Ilość','quantity','number',1,'min="0.01" step="0.01" required')}<label>Jednostka<select name="unit"><option>g</option><option>kg</option><option>ml</option><option>l</option><option>szt.</option></select></label></div><button class="btn" type="submit">Dodaj produkt</button></form>`;
+}else if(k==='shopping-keep'){
+ title='Tekst do Google Keep';body=`<p>Skopiuj i wklej do notatki w Google Keep. Każdy produkt jest w osobnym wierszu.</p><label class="mt">Lista zakupów<textarea id="shopping-keep-text" rows="9" readonly>${h(o.text)}</textarea></label><div class="row wrap mt">${B('Zaznacz cały tekst','select-shopping-copy',{style:'secondary'})}<a class="btn ghost" rel="noopener noreferrer" target="_blank" href="https://keep.google.com/">Otwórz Google Keep</a></div>`;
 }else if(k==='shopping-allergens'){
  title='Sprawdź dania w planie';body=`<p>Nie utworzono listy: poniższe dania są wykluczone lub skład wymaga sprawdzenia. Istniejące listy nie zmieniły się.</p><ul>${o.conflict.map(x=>`<li>${h(dayLong(x.date))}: ${h(x.m.name)}</li>`).join('')}</ul><div class="row wrap mt"><button type="button" class="btn" data-act="nav" data-view="plan">Otwórz plan</button>${activeAllergenControl()}</div>`;
 }else if(k==='allergy-settings'){
@@ -689,8 +719,13 @@ function handleAction(el,event){const act=el.dataset.act,date=el.dataset.date||c
  case 'save-note':update(()=>ensureDay(currentDay()).note=$('#day-note')?.value||'');notify('Notatka zapisana');return;
  case 'add-water':update(s=>addWater(currentDay(),num(el.dataset.amount)));return;
  case 'minus-water':update(s=>addWater(currentDay(),-250));return;
- case 'shop-create':{let dates=UI.shopDates.length?uniq(UI.shopDates).sort():validDates(UI.shopFrom,UI.shopTo);if(!dates.length){notify('Wybierz poprawny zakres (maksymalnie 93 dni).',true);return;}const conflict=conflictingShopping(dates);if(conflict.length){openModal({kind:'shopping-allergens',conflict});return;}update(s=>{let list=generateShopping(dates,UI.shopSubtract);s.shoppingLists.unshift(list);s.activeShopping=list.id;});notify('Lista zakupów została utworzona');return;}
+ case 'shop-create':{let dates=UI.shopDates.length?uniq(UI.shopDates).sort():validDates(UI.shopFrom,UI.shopTo);if(!dates.length){notify('Wybierz poprawny zakres (maksymalnie 93 dni).',true);return;}const conflict=conflictingShopping(dates);if(conflict.length){openModal({kind:'shopping-allergens',conflict});return;}update(s=>{UI.shopOptions=false;let list=generateShopping(dates,UI.shopSubtract);s.shoppingLists.unshift(list);s.activeShopping=list.id;});notify('Lista zakupów została utworzona');return;}
  case 'shop-open':update(s=>{s.activeShopping=el.dataset.id;let l=s.shoppingLists.find(x=>x.id===el.dataset.id);UI.shopDate=l?.dates?.[0]||UI.shopDate;});return;
+ case 'copy-shopping-keep':copyShoppingKeep();return;
+ case 'copy-shopping-all':copyShoppingKeep(true);return;
+ case 'send-shopping-keep':sendShoppingKeep();return;
+ case 'select-shopping-copy':{const t=$('#shopping-keep-text');t?.focus();t?.select();return;}
+ case 'shop-status':UI.shopOutstanding=v==='need';render();return;
  case 'share-shopping':{let l=store.shoppingLists.find(x=>x.id===store.activeShopping)||store.shoppingLists[0];if(!l){notify('Najpierw utwórz listę');return;}shareText('DietaAsi · Zakupy',shareShopping(l));return;}
  case 'share-shopping-json':{let l=store.shoppingLists.find(x=>x.id===store.activeShopping)||store.shoppingLists[0];if(!l)return;shareFile('DietaAsi · Zakupy','DietaAsi-zakupy.json',JSON.stringify({format:'DietaAsi-shopping-list',data:l},null,2));return;}
  case 'shop-filter':UI.shopFilter=el.dataset.value||'all';render();return;
@@ -769,11 +804,11 @@ function handleChange(el){let action=el.dataset.change;
  case 'recipe-scale':UI.modal.scale=Math.max(1,Math.min(20,Math.round(num(el.value,1))));render();return;
  case 'recipe-slot':UI.recipeSlot=el.value;UI.recipeLimit=40;render();return;
  case 'extra-slot':UI.snackSlot=el.value;render();return;
- case 'shop-from':UI.shopFrom=el.value;UI.shopDates=[];render();return;
- case 'shop-to':UI.shopTo=el.value;UI.shopDates=[];render();return;
+ case 'shop-from':UI.shopOptions=true;UI.shopFrom=el.value;UI.shopDates=[];render();return;
+ case 'shop-to':UI.shopOptions=true;UI.shopTo=el.value;UI.shopDates=[];render();return;
  case 'shop-deduct':UI.shopSubtract=el.checked;return;
- case 'shop-day':UI.shopPick=true;UI.shopDates=el.checked?uniq([...UI.shopDates,el.value]):UI.shopDates.filter(d=>d!==el.value);render();return;
- case 'shop-check':{let list=store.shoppingLists.find(x=>x.id===store.activeShopping);let item=list?.items[Number(el.dataset.idx)];if(!item)return;update(()=>{item.purchased=el.checked;if(el.checked)item.have=false;});return;}
+ case 'shop-day':UI.shopOptions=true;UI.shopPick=true;UI.shopDates=el.checked?uniq([...UI.shopDates,el.value]):UI.shopDates.filter(d=>d!==el.value);render();return;
+ case 'shop-check':{let list=activeShoppingList();let item=list?.items[Number(el.dataset.idx)];if(!item)return;update(()=>{item.purchased=el.checked;if(el.checked)item.have=false;});return;}
  case 'allergen':update(()=>{if(!SELECTED_FOUR.includes(el.value))UI.moreAllergens=true;UI.showExcluded=false;UI.recipeLimit=40;store.allergens=el.checked?uniq([...store.allergens,el.value]):store.allergens.filter(x=>x!==el.value);});return;
  case 'allergy-strict':update(()=>{store.profile.allergyStrict=el.checked});return;
  case 'motivation':update(()=>{store.profile.motivation=el.checked});return;
