@@ -37,7 +37,10 @@ input[type=checkbox]{appearance:none;-webkit-appearance:none;display:inline-grid
 .shop-status { margin-top: .65rem; }
 #shopping-keep-text { width: 100%; }
 
-</style></head>
+</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2231%22%20fill%3D%22%23073238%22%2F%3E%3Cpath%20d%3D%22M25%2067h78c-3.5%2022-18%2035-39%2035S28.5%2089%2025%2067Zm26%2035h26%22%20fill%3D%22none%22%20stroke%3D%22%2352ead8%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M61%2061c-1-18%2013-27%2031-27-4%2018-16%2029-31%2027Z%22%20fill%3D%22%239ce277%22%2F%3E%3Cpath%20d%3D%22M58%2062c-13%200-22-9-24-23%2015%200%2025%209%2024%2023Z%22%20fill%3D%22%239ce277%22%2F%3E%3C%2Fsvg%3E">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="192x192" href="./dietaasi-192.png">
+</head>
 <body><div id="app"></div><div id="toast" class="toast" role="status" aria-live="polite"></div><script>window.DIETAASI_SEED={recipes:[],meals:[],presets:[],ingredients:[],plans:[],sources:[]};</script><script>
 /* Autorskie przepisy inspirowane DASH; wartości na porcję orientacyjne. */
 (() => {
@@ -230,22 +233,7 @@ const options=publicSlots.map(([slot])=>window.DIETAASI_DASH.filter(m=>m.slotTag
 SEED.presets=Array.from({length:3},(_,n)=>({id:'p_public_'+n,label:'Prosty jadłospis DASH '+(n+1),days:Array.from({length:7},(_,i)=>({slots:publicSlots.map(([slot,time],p)=>({slot,time,mealId:options[p][(n*7+i+3)%options[p].length].id,servings:1}))}))}));
 
 const KEY='dietaasi_pages_v1_local';
-const APP_LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="DietaAsi: morskie serce, sztućce i zielony listek">
-  <defs>
-    <linearGradient id="dieta-heart" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#09c6e5"/><stop offset="1" stop-color="#11e0ca"/></linearGradient>
-    <linearGradient id="dieta-leaf" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#56ca52"/><stop offset="1" stop-color="#c1ee55"/></linearGradient>
-  </defs>
-  <path d="M64 116C47 102 14 83 14 58C14 38 27 29 41 31C52 32 60 39 64 47C71 36 81 31 92 33C111 36 118 52 111 70C104 90 82 106 64 116Z" fill="none" stroke="url(#dieta-heart)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M71 30C75 13 90 8 112 6C109 26 98 36 79 35Z" fill="url(#dieta-leaf)"/>
-  <path d="M74 36L99 16" fill="none" stroke="#164f34" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M67 30C57 29 53 21 54 13C65 16 70 20 69 29Z" fill="#92dc4e"/>
-  <g fill="none" stroke="#f0fbfa" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M39 62L48 71L59 60M34 57L45 69M40 52L51 64M46 48L57 60M48 72L82 106" stroke-width="4.2"/>
-    <path d="M82 68L48 104" stroke-width="5"/>
-  </g>
-  <ellipse cx="88" cy="60" rx="9" ry="13" transform="rotate(40 88 60)" fill="#f0fbfa"/>
-</svg>
-`;
+const APP_LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="DietaAsi: miska z listkami"><rect x="4" y="4" width="120" height="120" rx="31" fill="#073238"/><path d="M25 67h78c-3.5 22-18 35-39 35S28.5 89 25 67Zm26 35h26" fill="none" stroke="#52ead8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M61 61c-1-18 13-27 31-27-4 18-16 29-31 27Z" fill="#9ce277"/><path d="M58 62c-13 0-22-9-24-23 15 0 25 9 24 23Z" fill="#9ce277"/></svg>`;
 const NAV=[['today','Start','home'],['plan','Dieta','diet'],['recipes','Przepisy','recipes'],['shopping','Zakupy','shopping'],['pantry','Spiżarnia','pantry'],['water','Nawodnienie','water'],['training','Treningi','training'],['progress','Postępy','progress'],['profile','Profil','profile'],['more','Więcej','more']];
 const SHOP_CATEGORIES=[['food','Spożywcze'],['household','Artykuły domowe'],['cleaning','Chemia gospodarcza'],['hygiene','Higiena i kosmetyki'],['other','Inne niespożywcze']];
 const HOUSEHOLD_SUGGESTIONS=['Ręcznik papierowy','Papier toaletowy','Chusteczki higieniczne','Płyn do naczyń','Tabletki do zmywarki','Proszek do prania','Płyn do płukania','Worki na śmieci','Mydło','Pasta do zębów','Szampon','Gąbki do naczyń'];
@@ -373,11 +361,60 @@ function planCook(m,date,type,days,servings,sourceId,reuse,replacePlanned=false)
 }
 function normQty(q,u){if(q==null)return {q:null,u:u||'g'};let n=num(q),unit=(u||'g').toLowerCase().trim();if(unit==='kg'){unit='g';n*=1000;}if(unit==='l'){unit='ml';n*=1000;}return {q:n,u:unit};}
 function aggregate(ingredients){const map=new Map();for(let ing of ingredients){const {q,u}=normQty(ing.quantity,ing.unit);const key=normalName(ing.name)+'|'+u;if(!map.has(key))map.set(key,{name:ing.name,quantity:0,unit:u,unknown:false,key});const g=map.get(key);if(q==null)g.unknown=true;else g.quantity+=q;}return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,'pl'));}
-function pantryAvailable(name,unit){let sum=0;const normalized=normalName(name);for(let p of store.pantry){if(normalName(p.name)===normalized&&(!p.expiry||p.expiry>=dayISO())){const n=normQty(p.quantity,p.unit),target=normQty(1,unit);if(n.u===target.u)sum+=n.q;}}return sum;}
+function pantryAvailable(name,unit,onDate=dayISO()){let sum=0;const normalized=normalName(name);for(let p of store.pantry){if(normalName(p.name)===normalized&&(!p.expiry||p.expiry>=onDate)){const n=normQty(p.quantity,p.unit),target=normQty(1,unit);if(n.u===target.u)sum+=n.q;}}return sum;}
 function missingForMeal(m,servings=1){let missing=[];for(let ing of ingredientsOfMeal(m,servings)){let {q,u}=normQty(ing.quantity,ing.unit);if(q==null){missing.push({name:ing.name,missing:null,unit:u});continue;}let have=pantryAvailable(ing.name,u);if(have<q-.001)missing.push({name:ing.name,missing:Math.round((q-have)*100)/100,unit:u});}return missing;}
 function candidatesForSlot(slot){return allMeals().filter(m=>(m.slotTags||[]).includes(slot)&&eligibleMeal(m));}
 function weightedPick(arr){if(!arr.length)return null;let weight=arr.map(m=>Math.max(1,2+num(store.ratings[m.id],0)*3+(store.favorites.includes(m.id)?5:0)+(missingForMeal(m).length===0?7:0)));let total=weight.reduce((a,b)=>a+b,0);let r=Math.random()*total;for(let i=0;i<arr.length;i++){r-=weight[i];if(r<=0)return arr[i];}return arr[arr.length-1];}
 function validDates(start,end){if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end))return [];let s=parseISO(start),e=parseISO(end);if(!start||!end||!Number.isFinite(s.getTime())||!Number.isFinite(e.getTime()))return [];if(dayISO(s)!==start||dayISO(e)!==end)return [];let count=Math.round((e-s)/86400000)+1;if(count<1||count>93)return [];return Array.from({length:count},(_,i)=>addDays(start,i));}
+const AUTOPLAN_SLOTS=['breakfast','second_breakfast','lunch','afternoon','dinner','snack'];
+const AUTOPLAN_DEFAULT=['breakfast','second_breakfast','lunch','afternoon','dinner'];
+function rangePlanSettings(){return JSON.stringify([store.allergens,store.dislikes,store.profile.allergyStrict,store.allergenOverrides]);}
+function rangeMealPlan(from,to,types,batch=1){
+ const dates=validDates(from,to);
+ if(!dates.length||dates.length>31||from<dayISO())throw Error('Wybierz od 1 do 31 dni, od dzisiaj lub później.');
+ types=AUTOPLAN_SLOTS.filter(t=>types.includes(t));if(!types.length)throw Error('Wybierz co najmniej jedną porę posiłku.');
+ batch=[1,2,3].includes(batch)?batch:1;
+ const pool=Object.fromEntries(types.map(t=>[t,candidatesForSlot(t).filter(m=>m.ingredients?.length)]));
+ const used=new Map(), reserved=new Map(), rows=[], missing=[];let kept=0;
+ const original=(date,t)=>getDay(date).slots.find(s=>s.slot===t&&(s.mealId||s.locked||s.eaten||s.preparedBatchId||s.batchKey));
+ const partKey=(date,t)=>date+'|'+t;
+ const ingredientUse=new Map();
+ for(const x of aggregate(expandDays(dates)))ingredientUse.set(x.key,x.quantity);
+ const useKey=(m,date)=>date+'|'+m.id;
+ const recent=(m,date)=>[0,1,2,3].reduce((n,i)=>n+(used.get(useKey(m,addDays(date,-i)))||0)*[20,8,4,2][i],0);
+ const addUsed=(m,date)=>{const k=useKey(m,date);used.set(k,(used.get(k)||0)+1);};
+ for(const date of dates)for(const sl of getDay(date).slots){const m=meal(sl.mealId);if(m)addUsed(m,date);}
+ function score(m,date,portions){
+   let pantry=0, reuse=0;
+   for(const g of aggregate(ingredientsOfMeal(m,portions))){
+    if(g.unknown||!g.quantity)continue;
+    const available=Math.max(0,pantryAvailable(g.name,g.unit,date)- (ingredientUse.get(g.key)||0));
+    pantry+=Math.min(1,available/g.quantity);
+    if(PACKS[normalName(g.name)]&&ingredientUse.has(g.key))reuse+=1;
+   }
+   return -recent(m,date)*100 + pantry*6 + reuse*2 + (store.favorites.includes(m.id)?3:0)+num(store.ratings[m.id],0);
+ }
+ for(const [i,date] of dates.entries())for(const t of types){
+   const key=partKey(date,t), old=original(date,t);if(old){kept++;continue;}if(reserved.has(key))continue;
+   const opts=pool[t].length?pool[t]:t==='afternoon'?candidatesForSlot('snack').filter(m=>m.ingredients?.length):[];
+   if(!opts.length){missing.push({date,t});continue;}
+   const linked=[date];
+   if(t==='lunch')for(let j=i+1;j<dates.length&&linked.length<batch;j++){
+    const d=dates[j];if(original(d,t)||reserved.has(partKey(d,t)))break;linked.push(d);
+   }
+   const ranked=opts.map(m=>({m,score:linked.reduce((a,d)=>a+score(m,d,linked.length),0)})).sort((a,b)=>b.score-a.score);
+   const m=ranked[0].m, group=linked.length>1?id():null;
+   for(const d of linked){reserved.set(partKey(d,t),true);rows.push({date:d,t,mid:m.id,group});addUsed(m,d);}
+   for(const g of aggregate(ingredientsOfMeal(m,linked.length)))if(!g.unknown)ingredientUse.set(g.key,(ingredientUse.get(g.key)||0)+g.quantity);
+ }
+ return {from,to,types,batch,rows,missing,kept,dates,settings:rangePlanSettings()};
+}
+function saveRangeMealPlan(draft){
+ if(!draft||draft.from<dayISO())throw Error('Zakres się zdezaktualizował. Przygotuj podgląd ponownie.');
+ if(draft.settings!==rangePlanSettings())throw Error('Wykluczenia się zmieniły. Przygotuj podgląd ponownie.');
+ for(const r of draft.rows)if(!canFill(r.date,r.t)||getDay(r.date).slots.some(s=>s.slot===r.t&&s.batchKey)||!eligibleMeal(meal(r.mid)))throw Error('Plan lub wykluczenia się zmieniły. Przygotuj podgląd ponownie.');
+ for(const r of draft.rows){const sl=insertSlot(r.date,r.t,r.mid);sl.batchKey=r.group;}
+}
 function conflictingShopping(dates){return dates.flatMap(date=>getDay(date).slots.filter(s=>!s.eaten&&!s.preparedBatchId&&s.mealId&&(!s.batchKey||plannedGroup(s.batchKey)[0]?.slot===s)).map(s=>({date,m:meal(s.mealId)})).filter(x=>x.m&&!x.m.logOnly&&allergenBlocked(x.m)));}
 function generateShopping(dates,deduct=true){let ingredients=aggregate(expandDays(dates));const items=ingredients.map(g=>{const avail=deduct?pantryAvailable(g.name,g.unit):0;let need=Math.max(0,g.quantity-avail);return {...g,category:"food",needed:Math.round(need*100)/100,purchased:false,added:false,actual:null,include:need>0||g.unknown};}).filter(g=>g.include);const list={id:id(),title:`Zakupy ${dates[0]||''} – ${dates[dates.length-1]||''}`,dates:dates.slice(),deduct,items,created:new Date().toISOString()};return list;}
 function inventoryAdd(name,quantity,unit='g',extra={}){let nm=String(name||'').trim();if(!nm)return;let q=normQty(quantity,unit);if(!q.q||q.q<=0)return;let p=store.pantry.find(x=>normalName(x.name)===normalName(nm)&&x.unit===q.u&&x.expiry===(extra.expiry||'')&&x.location===(extra.location||'Szafka'));
@@ -460,7 +497,7 @@ function icon(name){const paths={
  profile:'<circle cx="12" cy="7" r="4"/><path d="M3 22c0-11 18-11 18 0"/>',
  more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
  bell:'<path d="M5 16c2-3 1-5 2-9a5 5 0 0 1 10 0c1 4 0 6 2 9H5Zm5 4h4"/>',
- settings:'<path d="m10 3 4 0 1 3 3 1 3 3-2 2 1 4-3 2-3-1-2 4-3-2-1-3-4-1v-4l3-2V5Z"/><circle cx="12" cy="12" r="3"/>',
+ settings:'<path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h10m4 0h2"/><circle cx="13" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',
  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18"/>',
  apple:'<path d="M12 7c-10-7-12 8-6 13 3 3 5 0 6 0s3 3 6 0c6-5 4-20-6-13Zm0 0c0-4 3-5 6-5M11 5 9 3"/>',
  bag:'<path d="M4 8h16l2 13H2L4 8Zm4 0V6a4 4 0 0 1 8 0v2"/>',
@@ -496,7 +533,7 @@ function profileView(){const p=store.profile;return `${head('Mój profil','Twoje
 function planView(){let start=UI.week;let dates=Array.from({length:7},(_,i)=>addDays(start,i)),sel=currentDay(),day=getDay(sel);return `${head('Plan żywieniowy','Układaj posiłki, losuj i chroń swoje ulubione potrawy.',B('Udostępnij dzień','share-day',{style:'secondary',small:true}))}
 ${B('Zakupy z planu','plan-shopping',{style:'secondary',small:true})} ${activeAllergenControl()}
 ${UI.reuseNotice?`<p class="card flat" role="status">Żeby wykorzystać ${h(UI.reuseNotice.hits.map(y=>y.name).join(', '))}, dodano: <strong>${h(UI.reuseNotice.other.name)}</strong> (${h(dayLong(UI.reuseNotice.next))}). ${B('Ukryj','hide-reuse',{style:'ghost',small:true})}</p>`:''}
-<div class="card flat"><div class="spaced"><div class="row wrap"><button class="btn ghost small" data-act="prev-week">‹</button><strong>${dayLong(start)} – ${dayLong(addDays(start,6))}</strong><button class="btn ghost small" data-act="next-week">›</button></div><div class="row wrap">${B('Wczytaj jadłospis','presets',{style:'ghost',small:true})}${B('Losuj tydzień','random-week',{style:'secondary',small:true})}</div></div><div class="range-tabs mt">${dates.map(s=>`<button class="date-tab ${s===sel?'active':''}" data-act="plan-date" data-date="${s}"><span class="small">${weekday(s)}</span><span class="day-no">${parseISO(s).getDate()}</span><span class="micro">${fmt(caloriesOn(s,'plan').kcal)} kcal</span></button>`).join('')}</div></div>
+<div class="card flat"><div class="spaced"><div class="row wrap"><button class="btn ghost small" data-act="prev-week">‹</button><strong>${dayLong(start)} – ${dayLong(addDays(start,6))}</strong><button class="btn ghost small" data-act="next-week">›</button></div><div class="row wrap">${B('Zaplanuj okres','range-plan',{style:'primary',small:true})}${B('Wczytaj jadłospis','presets',{style:'ghost',small:true})}${B('Losuj tydzień','random-week',{style:'secondary',small:true})}</div></div><div class="range-tabs mt">${dates.map(s=>`<button class="date-tab ${s===sel?'active':''}" data-act="plan-date" data-date="${s}"><span class="small">${weekday(s)}</span><span class="day-no">${parseISO(s).getDate()}</span><span class="micro">${fmt(caloriesOn(s,'plan').kcal)} kcal</span></button>`).join('')}</div></div>
 ${section(`${weekday(sel)}, ${dayLong(sel)}`,`<span class="pill">${fmt(caloriesOn(sel,'plan').kcal)} kcal</span>`)}
 <div class="meal-list">${day.slots.map((s,i)=>mealCard(s,i,sel,true)).join('')||'<div class="empty">Pusty plan dnia. Dodaj posiłek przyciskiem poniżej.</div>'}</div>
 <div class="row wrap mt">${B('＋ Dodaj posiłek','open-extra',{style:'secondary'})}${B('⤨ Losuj ten dzień','random-day',{style:'ghost'})}${B('Udostępnij tydzień','share-week',{style:'ghost'})}${B('＋ Wstaw puste miejsce','add-empty-slot',{style:'ghost'})}</div>
@@ -509,7 +546,7 @@ let safe=list.filter(x=>eligibleMeal(x)),risk=list.filter(x=>!eligibleMeal(x));c
 function selectShoppingDate(date){if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;UI.shopDate=date;let list=store.shoppingLists.find(x=>(x.dates||[]).includes(date));if(!list){list={id:id(),title:'Moje zakupy '+dayLong(date),dates:[date],deduct:false,items:[],created:new Date().toISOString()};store.shoppingLists.unshift(list);}store.activeShopping=list.id;persist();render();}
 function shoppingView(){const lists=store.shoppingLists,active=lists.find(x=>x.id===store.activeShopping)||lists[0],dates=validDates(UI.shopFrom,UI.shopTo),allRows=active?active.items.map((item,index)=>({item,index})):[],pending=allRows.filter(x=>shoppingNeeded(x.item)).length,rows=UI.shopOutstanding?allRows.filter(x=>shoppingNeeded(x.item)):allRows,food=rows.filter(x=>!isNonFoodItem(x.item)),nonfood=rows.filter(x=>isNonFoodItem(x.item));
 UI.shopDate=(active?.dates||[]).includes(UI.shopDate)?UI.shopDate:active?.dates?.[0]||UI.shopDate||currentDay();
-return `<header class="page-header"><button class="icon-button" data-act="nav" data-view="today" aria-label="Wróć na Start">${icon('back')}</button><h1 class="grow">Lista zakupów</h1><button class="icon-button" data-act="share-shopping" aria-label="Udostępnij listę">${icon('share')}</button><button class="icon-button" data-act="nav" data-view="more" aria-label="Ustawienia">${icon('more')}</button></header><div class="shop-date-bar"><button class="icon-button" data-act="shop-prev" aria-label="Poprzedni dzień">‹</button><label class="shop-date-picker">${icon('calendar')}<span>${h(fullDate(UI.shopDate))}</span><input type="date" data-change="shop-date" value="${h(UI.shopDate)}" aria-label="Data zakupów"></label><button class="icon-button" data-act="shop-next" aria-label="Następny dzień">›</button></div>
+return `<header class="page-header"><button class="icon-button" data-act="nav" data-view="today" aria-label="Wróć na Start">${icon('back')}</button><h1 class="grow">Lista zakupów</h1><button class="icon-button" data-act="share-shopping" aria-label="Udostępnij listę">${icon('share')}</button><button class="icon-button" data-act="nav" data-view="more" aria-label="Ustawienia">${icon('settings')}</button></header><div class="shop-date-bar"><button class="icon-button" data-act="shop-prev" aria-label="Poprzedni dzień">‹</button><label class="shop-date-picker">${icon('calendar')}<span>${h(fullDate(UI.shopDate))}</span><input type="date" data-change="shop-date" value="${h(UI.shopDate)}" aria-label="Data zakupów"></label><button class="icon-button" data-act="shop-next" aria-label="Następny dzień">›</button></div>
 ${active?.items.length?`<div class="card flat shop-keep"><div class="row wrap">${B('Kopiuj do Google Keep','copy-shopping-keep',{small:true})}${B('Udostępnij tekst','send-shopping-keep',{style:'secondary',small:true})}</div><p class="micro-note mt">Po jednym produkcie w wierszu, tylko pozycje do kupienia. ${B('Kopiuj wszystkie','copy-shopping-all',{style:'ghost',small:true})}</p></div>`:''}
 <details class="shopping-options" ${!active?.items.length||UI.shopOptions?'open':''}><summary>Utwórz zakupy z planu · wybierz daty</summary><div class="field-row mt"><label>Od dnia<input type="date" data-change="shop-from" value="${h(UI.shopFrom)}"/></label><label>Do dnia<input type="date" data-change="shop-to" value="${h(UI.shopTo)}"/></label></div><label class="check-row"><input id="shop-deduct" type="checkbox" data-change="shop-deduct" ${UI.shopSubtract?'checked':''}/><span>Odejmij zapasy w spiżarni</span></label><details ${UI.shopPick?'open':''}><summary>Wybierz konkretne dni</summary><div class="row wrap mt">${dates.slice(0,93).map(d=>`<label class="date-choice"><input type="checkbox" data-change="shop-day" value="${d}" ${UI.shopDates.includes(d)?'checked':''}/>${h(weekday(d))} ${parseISO(d).getDate()}</label>`).join('')}</div></details><div class="mt">${B('Utwórz listę zakupów','shop-create')}</div></details>
 <div class="shop-status row wrap" role="group" aria-label="Stan zakupów">${[['need','Do kupienia ('+pending+')'],['all','Wszystkie ('+allRows.length+')']].map(([key,label])=>`<button type="button" class="tab-pill ${UI.shopOutstanding===(key==='need')?'active':''}" aria-pressed="${UI.shopOutstanding===(key==='need')}" data-act="shop-status" data-value="${key}">${label}</button>`).join('')}</div>
@@ -570,6 +607,9 @@ ${o.log?`<form data-form="quick-log" class="mt">${formField('Wpisz własny posi�
 }else if(k==='recipe-plan'){
  const m=meal(o.mealId),source=o.returnSlot&&getSlot(o.returnSlot.date,o.returnSlot.idx),type=source?.slot||m?.slotTags?.[0]||'lunch';
  title='Zaplanuj gotowanie';body=`<p>${h(m?.name||'')}</p><form data-form="recipe-plan"><div class="field-row">${formField('Zacznij od','start','date',o.returnSlot?.date||dayISO(),`required min="${dayISO()}" ${source?'readonly':''}`)}<label>Pora posiłku<select name="slot" ${source?'disabled':''}>${Object.entries(SLOT).map(([k,v])=>`<option value="${k}" ${k===type?'selected':''}>${h(v[0])}</option>`).join('')}</select></label></div><div class="field-row"><label>Na ile dni?<select name="days"><option value="1">1 dzień</option><option value="2">2 dni</option><option value="3">3 dni</option></select></label>${formField('Porcje na dzień','servings','number',source?.servings||1,'required min="1" max="6" step="1"')}</div><label class="check-row"><input type="checkbox" name="replace"/><span>Zastąp niezjedzone i niezablokowane dania w tej porze (tylko te bez partii)</span></label><label class="check-row"><input type="checkbox" name="reuse"/><span>Jeśli zostaną składniki, dodaj pasujący przepis w wolnym miejscu w ciągu 2 dni</span></label><p class="micro-note">Zjedzone, zablokowane i ugotowane dania zostają bez zmian. Zapasy po otwarciu przechowuj według etykiety, a porcje na później szybko schłodź i w razie potrzeby zamroź.</p><button class="btn" type="submit">Dodaj do planu</button></form>`;
+ }else if(k==='range-plan'){
+ title='Zaplanuj posiłki na wybrany okres';const draft=o.draft, from=draft?.from||dayISO(),to=draft?.to||addDays(from,6);
+ body=`<form data-form="range-plan"><div class="field-row">${formField('Od dnia','from','date',from,`required min="${dayISO()}"`)}${formField('Do dnia włącznie','to','date',to,`required min="${dayISO()}"`)}</div><p class="micro-note">Maksymalnie 31 dni. Istniejące posiłki i blokady zostaną bez zmian.</p><fieldset><legend>Pory posiłków</legend>${AUTOPLAN_SLOTS.map(t=>`<label class="check-row"><input type="checkbox" name="meal-${t}" ${(draft?.types||AUTOPLAN_DEFAULT).includes(t)?'checked':''}>${h(SLOT[t][0])}</label>`).join('')}</fieldset><label>Gotowanie obiadu <select name="batch">${[[1,'Codziennie'],[2,'Na 2 dni'],[3,'Na 3 dni']].map(([n,l])=>`<option value="${n}" ${(draft?.batch||1)===n?'selected':''}>${l}</option>`).join('')}</select></label><div class="row wrap mt"><button class="btn" type="submit">Pokaż podgląd</button></div></form>${draft?`<div class="card flat mt"><h3>Podgląd</h3><p>Do dodania: ${draft.rows.length}. Bez zmian: ${draft.kept}. Brak pasujących dań: ${draft.missing.length}.</p>${draft.missing.length?`<p class="warning-note">${draft.missing.map(x=>h(x.date+' '+SLOT[x.t][0])).join(' · ')}</p>`:''}<details><summary>Zobacz dobrane dania</summary><ul>${draft.rows.map(x=>`<li>${h(x.date)} · ${h(SLOT[x.t][0])} · ${h(meal(x.mid)?.name||'')}</li>`).join('')}</ul></details>${draft.rows.length?B('Zapisz ten plan','range-plan-save',{style:'secondary'}):''}</div>`:''}`;
 }else if(k==='presets'){
  title='Wczytaj gotowy jadłospis';body=`<p class="micro-note mb">Wybierz jadłospis i datę startu. Uzupełnimy tylko puste dni. Jeśli danie nie przejdzie wykluczeń, miejsce zostanie puste.</p><form data-form="presets"><label>Jadłospis<select name="preset">${SEED.presets.map(p=>`<option value="${h(p.id)}">${h(p.label)}</option>`).join('')}</select></label>${formField('Data startu','start','date',dayISO(),`required min="${dayISO()}"`)}<button class="btn" type="submit">Wczytaj 7 dni</button></form>`;
 }else if(k==='profile'){
@@ -714,6 +754,13 @@ function handleAction(el,event){const act=el.dataset.act,date=el.dataset.date||c
  case 'share-day':shareText('DietaAsi · Plan dnia',sharePlanDate(currentDay()));return;
  case 'share-week':shareText('DietaAsi · Plan tygodnia',Array.from({length:7},(_,i)=>sharePlanDate(addDays(UI.week,i))).join('\n\n'));return;
  case 'random-day':{const d=currentDay();let cnt=0;update(()=>{const used=new Set();for(let s of ensureDay(d).slots){if(s.locked||s.eaten||s.preparedBatchId||s.batchKey||!s.mealId)continue;let cs=candidatesForSlot(s.slot).filter(x=>!used.has(x.id)&&x.id!==s.mealId);let pick=weightedPick(cs.length?cs:candidatesForSlot(s.slot));if(pick){s.mealId=pick.id;s.eaten=false;s.prepared=false;used.add(pick.id);cnt++;}}});notify(cnt?`Wylosowano ${cnt} posiłków. Zablokowane i zjedzone zostały bez zmian.`:'Brak bezpiecznych posiłków do losowania.');return;}
+ case 'range-plan':openModal({kind:'range-plan'});return;
+ case 'range-plan-save':{
+  const draft=UI.modal?.draft;
+  try{saveRangeMealPlan(draft);}catch(e){notify(e.message,true);return;}
+  UI.modal=null;UI.view='plan';setDay(draft.from);UI.week=weekStart(draft.from);render();
+  notify(`Dodano ${draft.rows.length} posiłków; zachowano ${draft.kept}; bez dopasowania: ${draft.missing.length}.`);return;
+ }
  case 'random-week':{let count=0;update(()=>{for(let i=0;i<7;i++){let d=ensureDay(addDays(UI.week,i)),used=new Set();for(let s of d.slots){if(s.locked||s.eaten||s.preparedBatchId||s.batchKey||!s.mealId)continue;let opts=candidatesForSlot(s.slot).filter(m=>m.id!==s.mealId&&!used.has(m.id));let selected=weightedPick(opts.length?opts:candidatesForSlot(s.slot));if(selected){s.mealId=selected.id;used.add(selected.id);count++;}}}});notify(count?`Wylosowano ${count} posiłków tygodnia.`:'Brak dań zgodnych z wykluczeniami.');return;}
  case 'presets':openModal({kind:'presets'});return;
  case 'save-note':update(()=>ensureDay(currentDay()).note=$('#day-note')?.value||'');notify('Notatka zapisana');return;
@@ -760,6 +807,10 @@ function handleAction(el,event){const act=el.dataset.act,date=el.dataset.date||c
 }
 function formData(form){return new FormData(form);}
 function handleForm(form,event){event.preventDefault();const f=formData(form),type=form.dataset.form;let fields=(names)=>Object.fromEntries(names.map(k=>[k,f.get(k)]));
+ if(type==='range-plan'){
+   try{openModal({kind:'range-plan',draft:rangeMealPlan(f.get('from')||'',f.get('to')||'',AUTOPLAN_SLOTS.filter(t=>f.get('meal-'+t)==='on'),Number(f.get('batch')))});}
+   catch(e){notify(e.message,true);}return;
+ }
  if(type==='slot-settings'){
   const o=UI.modal;update(()=>{let s=getSlot(o.date,o.idx);if(!s.preparedBatchId)s.servings=Math.max(.25,Math.min(20,num(f.get('servings'),1)));s.time=f.get('time')||s.time;if(s.eaten)s.eatenFactor=Math.max(.1,Math.min(2,num(f.get('eatenFactor'),1)));UI.modal=null;});notify('Zapisano posiłek');return;
  }

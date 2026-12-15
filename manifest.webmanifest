@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "DietaAsi",
+  "short_name": "DietaAsi",
+  "lang": "pl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#073238",
+  "theme_color": "#073238",
+  "icons": [
+    {
+      "src": "./dietaasi-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./dietaasi-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
